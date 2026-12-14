@@ -5,6 +5,8 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<script>
+// ?nopendo=1 skips the Pendo install (the "Pendo" test setting on the C-SAAF Checklist page).
+if (new URLSearchParams(location.search).get('nopendo') !== '1') {
 (function(apiKey){
     (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
     v=['initialize','identify','updateOptions','pageLoad','track', 'trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
@@ -12,6 +14,7 @@
     y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js';
     z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
 })('9259296b-23ae-4228-7b98-2b64e8ff429b');
+}
 		</script>
 		<style>
 			* {
@@ -123,6 +126,89 @@
 			#app {
 				display: none;
 			}
+
+			/* ---------- C-SAAF Checklist page ---------- */
+			main.wide {
+				max-width: 1564px;
+			}
+
+			.layout, .overlay { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif; font-size: 14px; color: #111; }
+			.layout { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+			.app-col { flex: 1 1 640px; min-width: 0; max-width: 940px; }
+			.test-col { flex: 1 1 380px; min-width: 0; max-width: 560px; }
+
+			/* 模擬アプリ（C-SAAF） */
+			.lhw1400 { background: #fff; border: 1px solid #c9c9c9; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+			.lhw1400 .hd { background: linear-gradient(90deg, #0b55a8, #047a5c); color: #fff; font-weight: 700; font-size: 17px; padding: 12px 20px; }
+			.lhw1400 .who { padding: 14px 20px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #ccc; }
+			.lhw1400 .bd { padding: 16px 20px; }
+			.lhw1400 .top { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+			.btn-plain { background: #fff; border: 1px solid #bbb; border-radius: 3px; padding: 7px 28px; font-size: 13px; cursor: pointer; }
+			.lead { font-size: 13px; margin: 6px 0; }
+			table.list { width: 100%; border-collapse: collapse; }
+			table.list th { background: #eee; border: 1px solid #d5d5d5; font-size: 13px; padding: 6px; }
+			table.list td { border: 1px solid #ddd; padding: 8px 6px; text-align: center; vertical-align: middle; }
+			table.list tr.group td { background: #f3f3f3; text-align: left; font-weight: 700; font-size: 13px; padding: 5px 8px; }
+			table.list td.chk { width: 44px; }
+			table.list td.name { text-align: left; font-weight: 700; padding-left: 0; }
+			.name-in { display: flex; align-items: stretch; gap: 10px; }
+			.bar { flex: 0 0 8px; border-radius: 1px; min-height: 30px; }
+			.name-tx { align-self: center; }
+			.pill { display: inline-block; background: #777; color: #fff; font-weight: 700; border-radius: 16px; padding: 4px 26px; }
+			.st-done { color: #111; font-weight: 700; }
+			.st-done::before { content: "✔"; display: inline-block; width: 18px; height: 18px; line-height: 18px; border-radius: 50%; background: #2fa84f; color: #fff; font-size: 12px; margin-right: 6px; }
+			.st-yet { color: #ef7d00; font-weight: 700; }
+			.st-yet::before { content: "▲"; margin-right: 4px; }
+			.btn-oral { display: block; margin: 3px auto 0; font-size: 11px; background: #fff; color: #0b55a8; border: 1.5px solid #0b55a8; border-radius: 3px; padding: 1px 18px; cursor: pointer; }
+			.warn { color: #e00000; font-weight: 700; margin: 12px 0; }
+			.btn-play { background: #0b55a8; color: #fff; font-weight: 700; font-size: 15px; border: 0; border-radius: 5px; padding: 11px 34px; cursor: pointer; }
+			.confirm { background: #fff200; font-weight: 700; font-size: 13px; padding: 8px 12px; margin-top: 10px; max-width: 540px; }
+			.ft { border-top: 1px solid #ccc; padding: 12px 20px; display: flex; justify-content: flex-end; gap: 10px; }
+			.btn-ok { background: #0b55a8; color: #fff; border: 0; border-radius: 3px; padding: 8px 56px; cursor: pointer; }
+			.ft .btn-plain { padding: 8px 56px; }
+
+			/* チェックボックス部品（案1・案2：ボタン実装） */
+			app-check-box-ex, app-lhw1400-check-box { display: inline-block; }
+			app-check-box-ex label, app-lhw1400-check-box label { display: inline-block; line-height: 0; }
+			app-check-box-ex button, app-lhw1400-check-box button {
+				position: relative; width: 22px; height: 22px; padding: 0; border: 1.5px solid #0b55a8; border-radius: 3px; background: #fff; cursor: pointer;
+			}
+			app-check-box-ex button input, app-lhw1400-check-box button input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+			app-check-box-ex label.checked button, app-lhw1400-check-box label.checked button { background: #0b55a8; }
+			app-check-box-ex label.checked button::after, app-lhw1400-check-box label.checked button::after {
+				content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+			}
+			app-check-box-ex label.disabled button, app-lhw1400-check-box label.disabled button { background: #777; border-color: #777; cursor: default; }
+			/* 案3：標準チェックボックス */
+			td.chk > input[type=checkbox] { width: 20px; height: 20px; }
+
+			/* ダイアログ表示モード */
+			.opener { background: #fff; border: 1px solid #c9c9c9; padding: 28px 20px; }
+			.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; z-index: 100; }
+			.overlay .lhw1400 { width: 100%; max-width: 920px; }
+
+			/* 再生画面（模擬） */
+			.player { margin-top: 16px; background: #1d1d1f; color: #fff; padding: 14px 18px; border-radius: 4px; }
+			.player h3 { margin: 0 0 8px; font-size: 14px; }
+			.player ol { margin: 0; padding-left: 22px; }
+			.player code { color: #9fe3b4; }
+			.player .none { color: #ffb4a8; }
+
+			/* テスト用パネル（アプリの外側） */
+			.panel { background: #fff; border: 1px dashed #888; padding: 12px 14px; margin-bottom: 12px; }
+			.panel h2 { font-size: 14px; margin: 0 0 8px; }
+			.panel p.note { font-size: 12px; color: #555; margin: 4px 0 8px; }
+			.cfg { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 13px; }
+			.cfg select { width: 100%; padding: 4px; font-size: 13px; }
+			.row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+			.row-btns button { font-size: 12px; padding: 5px 10px; cursor: pointer; }
+			.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; background: #888; }
+			.badge.on { background: #2fa84f; } .badge.off { background: #c0392b; }
+			table.mon { width: 100%; border-collapse: collapse; font-size: 12px; }
+			table.mon th, table.mon td { border: 1px solid #ddd; padding: 3px 6px; text-align: center; }
+			table.mon td:first-child { text-align: left; font-family: Consolas, Menlo, monospace; }
+			table.mon tr.diff td { background: #ffe1dc; }
+			#log { font-family: Consolas, Menlo, monospace; font-size: 12px; background: #f6f6f6; border: 1px solid #ddd; height: 240px; overflow: auto; padding: 6px; white-space: pre-wrap; word-break: break-all; }
 		</style>
 	</head>
 	<body>
@@ -142,10 +228,455 @@
 				<button type="button" class="nav-link active" data-page="page-home">Home</button>
 				<button type="button" class="nav-link" data-page="page-two">Page 2</button>
 				<button type="button" class="nav-link" data-page="page-three">Page 3</button>
+				<button type="button" class="nav-link" data-page="page-csaaf">C-SAAF Checklist</button>
 			</nav>
 
 			<main id="page-content"></main>
 		</div>
+
+		<!-- C-SAAF チェックリスト（LH-W1400 模擬）のページ本体。タブを開くたびに JS で複製して描画する -->
+		<template id="csaaf-template">
+			<div class="layout" lang="ja">
+
+				<div class="app-col">
+					<div id="app-root"></div>
+					<div id="player-root"></div>
+				</div>
+
+				<div class="test-col" id="test-tools">
+					<div class="panel">
+						<h2>テスト設定（変更するとこのページを初期状態から描画し直します）</h2>
+						<div class="cfg">
+							<label for="c-impl">チェックボックス</label>
+							<select id="c-impl">
+								<option value="1">案1：共通部品のタグに role / aria-checked</option>
+								<option value="2">案2：専用部品の button に role / aria-checked</option>
+								<option value="3">案3：標準の input type="checkbox"</option>
+							</select>
+							<label for="c-mode">画面の出方</label>
+							<select id="c-mode">
+								<option value="page">最初から表示</option>
+								<option value="dialog">ボタンで開くダイアログ</option>
+							</select>
+							<label for="c-delay">開くまでの遅延</label>
+							<select id="c-delay">
+								<option value="0">なし</option>
+								<option value="1000">1秒</option>
+								<option value="3000">3秒</option>
+							</select>
+							<label for="c-source">再生対象の決め方</label>
+							<select id="c-source">
+								<option value="dom">押下時の画面（DOM）の状態を読む</option>
+								<option value="model">アプリ内部の状態を読む</option>
+							</select>
+							<label for="c-render">再描画の動き</label>
+							<select id="c-render">
+								<option value="patch">変更した行の属性だけ更新</option>
+								<option value="rebind">全行の属性を内部状態で上書き</option>
+								<option value="recreate">全行のDOMを作り直す</option>
+							</select>
+							<label for="c-contract">契約商品</label>
+							<select id="c-contract">
+								<option value="all">全商品（対象行が多い）</option>
+								<option value="va">変額個人年金のみ</option>
+								<option value="usd">米ドル建＋変額保険（並び順が変わる）</option>
+							</select>
+							<label for="c-nopendo">Pendo</label>
+							<select id="c-nopendo">
+								<option value="0">読み込む</option>
+								<option value="1">読み込まない（?nopendo=1）</option>
+							</select>
+						</div>
+						<p class="note">「Pendo」の切り替えだけはブラウザごと再読み込みするため、ログイン画面に戻ります。</p>
+						<div class="row-btns">
+							<button type="button" id="t-rerender">全行を作り直す（強制）</button>
+							<button type="button" id="t-rebind">全行の属性を上書き（強制）</button>
+							<button type="button" id="t-watched">視聴完了を反映（状態更新）</button>
+							<button type="button" id="t-reload">初期状態に戻す</button>
+						</div>
+						<p class="note">Pendo：<span id="pendo-badge" class="badge">確認中</span>
+							<span id="pendo-detail"></span></p>
+					</div>
+
+					<div class="panel">
+						<h2>状態モニター（内部状態と画面の差分）</h2>
+						<p class="note">赤い行は、アプリ内部の状態と画面(DOM)のチェック状態が食い違っています。</p>
+						<div id="monitor"></div>
+					</div>
+
+					<div class="panel">
+						<h2>イベントログ <button type="button" id="t-clear" style="font-size:11px;margin-left:8px">クリア</button></h2>
+						<div id="log"></div>
+					</div>
+				</div>
+			</div>
+		</template>
+
+		<script>
+			/* ============================================================
+			   C-SAAF チェックリスト テストページ（LH-W1400 模擬）
+			   「C-SAAF Checklist」タブを開くと mount() で描画し、
+			   別のタブへ移ると unmount() で片付ける。
+			   テスト設定は URL のクエリ（?impl=2&mode=dialog など）から読む。
+			============================================================ */
+			var csaaf = (function () {
+				'use strict';
+
+				/* ---------------- 設定 ---------------- */
+				var CFG_KEYS = ['impl', 'mode', 'delay', 'source', 'render', 'contract', 'nopendo'];
+				var CFG = {};
+				function readConfig() {
+					var Q = new URLSearchParams(location.search);
+					function pick(key, allowed, def) { var v = Q.get(key); return allowed.indexOf(v) >= 0 ? v : def; }
+					return {
+						impl: pick('impl', ['1', '2', '3'], '1'),
+						mode: pick('mode', ['page', 'dialog'], 'page'),
+						delay: pick('delay', ['0', '1000', '3000'], '0'),
+						source: pick('source', ['dom', 'model'], 'dom'),
+						render: pick('render', ['patch', 'rebind', 'recreate'], 'patch'),
+						contract: pick('contract', ['all', 'va', 'usd'], 'all'),
+						nopendo: pick('nopendo', ['0', '1'], '0')
+					};
+				}
+
+				/* ---------------- データ（動画IDは仮） ---------------- */
+				var VIDEOS = {
+					'va22':     { name: '変額個人年金保険（無告知型）22', min: 5, color: '#3b5bb5', group: 'main' },
+					'vl':       { name: '変額保険', min: 4, color: '#1aa3c9', group: 'main' },
+					'usd':      { name: '米ドル建保険', min: 3, color: '#1db39a', group: 'main' },
+					'adj':      { name: '積立利率変更型保険', min: 5, color: '#8ab543', group: 'main' },
+					'common':   { name: 'すべての保険種類に関する重要事項', note: '※動画視聴任意（口頭説明 可）', min: 10, color: '#9b5fb0', group: 'main', oral: true },
+					'va22-sup': { name: '取り扱いの注意点', note: '（変額個人年金保険（無告知型）22）', min: 3, color: '#3b5bb5', group: 'sup' }
+				};
+				var CONTRACTS = {
+					all: { order: ['va22', 'vl', 'usd', 'adj', 'common', 'va22-sup'], target: ['va22', 'vl', 'usd', 'adj', 'common', 'va22-sup'], checked: ['va22', 'vl', 'usd', 'adj', 'va22-sup'] },
+					va:  { order: ['va22', 'vl', 'usd', 'adj', 'common', 'va22-sup'], target: ['va22', 'common', 'va22-sup'], checked: ['va22', 'va22-sup'] },
+					usd: { order: ['usd', 'vl', 'va22', 'adj', 'common', 'va22-sup'], target: ['usd', 'vl', 'common'], checked: ['usd', 'vl'] }
+				};
+
+				/* ---------------- アプリ内部の状態（Angularのモデル相当） ---------------- */
+				var model = {};
+				var order = [];
+				function initModel() {
+					var c = CONTRACTS[CFG.contract];
+					order = c.order.slice();
+					model = {};
+					order.forEach(function (id) {
+						var t = c.target.indexOf(id) >= 0;
+						model[id] = { target: t, checked: t && c.checked.indexOf(id) >= 0, status: t ? '未実施' : '対象外', date: '' };
+					});
+				}
+
+				/* ---------------- ログ ---------------- */
+				var logEl;
+				function log(msg) {
+					var d = new Date();
+					var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + '.' + ('00' + d.getMilliseconds()).slice(-3);
+					logEl.textContent += t + '  ' + msg + '\n';
+					logEl.scrollTop = logEl.scrollHeight;
+				}
+
+				function el(tag, cls, text) {
+					var e = document.createElement(tag);
+					if (cls) e.className = cls;
+					if (text != null) e.textContent = text;
+					return e;
+				}
+
+				/* ---------------- チェックボックス部品 ---------------- */
+				function buildCheck(id) {
+					var m = model[id];
+					if (CFG.impl === '3') {
+						var i = el('input'); i.type = 'checkbox';
+						i.addEventListener('change', function () {
+							m.checked = i.checked;
+							log('チェック変更 ' + id + ' → ' + m.checked + '（内部状態を更新）');
+							afterChange(id);
+						});
+						return i;
+					}
+					var host = el(CFG.impl === '1' ? 'app-check-box-ex' : 'app-lhw1400-check-box');
+					var label = el('label'), btn = el('button'), inp = el('input');
+					btn.type = 'button'; inp.type = 'checkbox'; inp.tabIndex = -1;
+					btn.appendChild(inp); label.appendChild(btn); host.appendChild(label);
+					btn.addEventListener('click', function () {
+						if (!m.target) return;
+						m.checked = !m.checked;
+						log('チェック変更 ' + id + ' → ' + m.checked + '（内部状態を更新）');
+						afterChange(id);
+					});
+					return host;
+				}
+
+				/* 内部状態 → 画面の属性へ反映（バインディング相当） */
+				function syncRow(tr) {
+					var id = tr.getAttribute('data-video-id'), m = model[id];
+					var cell = tr.querySelector('td.chk');
+					if (CFG.impl === '3') {
+						var i = cell.querySelector('input');
+						i.checked = m.checked; i.disabled = !m.target;
+					} else {
+						var host = cell.firstElementChild, label = host.querySelector('label'), btn = host.querySelector('button'), inp = host.querySelector('input');
+						var roleEl = CFG.impl === '1' ? host : btn;
+						roleEl.setAttribute('role', 'checkbox');
+						roleEl.setAttribute('aria-checked', String(m.checked));
+						if (m.target) roleEl.removeAttribute('aria-disabled'); else roleEl.setAttribute('aria-disabled', 'true');
+						label.className = ((m.checked ? 'checked' : '') + (m.target ? '' : ' disabled')).trim();
+						btn.disabled = !m.target;
+						inp.checked = m.checked;
+					}
+					var st = tr.querySelector('td.status'); st.textContent = '';
+					if (m.status === '対象外') st.appendChild(el('span', 'pill', '対象外'));
+					else if (m.status === '未実施') {
+						st.appendChild(el('span', 'st-yet', '未実施'));
+						if (VIDEOS[id].oral) {
+							var ob = el('button', 'btn-oral', '口頭説明済にする'); ob.type = 'button';
+							ob.addEventListener('click', function () {
+								m.status = '口頭説明済'; m.date = today();
+								log('口頭説明済にする ' + id); afterChange(id);
+							});
+							st.appendChild(ob);
+						}
+					} else st.appendChild(el('span', 'st-done', m.status));
+					tr.querySelector('td.date').textContent = m.date || (m.target ? '' : '–');
+				}
+
+				function today() { var d = new Date(); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }
+
+				function buildRow(id) {
+					var v = VIDEOS[id];
+					var tr = el('tr'); tr.setAttribute('data-video-id', id);
+					var c = el('td', 'chk'); c.appendChild(buildCheck(id)); tr.appendChild(c);
+					var n = el('td', 'name'), ni = el('div', 'name-in'), bar = el('span', 'bar'), tx = el('span', 'name-tx');
+					bar.style.background = v.color;
+					tx.appendChild(document.createTextNode(v.name));
+					if (v.note) { tx.appendChild(el('br')); tx.appendChild(document.createTextNode(v.note)); }
+					ni.appendChild(bar); ni.appendChild(tx); n.appendChild(ni); tr.appendChild(n);
+					tr.appendChild(el('td', null, v.min + '分'));
+					tr.appendChild(el('td', 'status'));
+					tr.appendChild(el('td', 'date'));
+					syncRow(tr);
+					return tr;
+				}
+
+				function buildRows() {
+					var tb = document.getElementById('video-rows'); if (!tb) return;
+					tb.textContent = '';
+					['main', 'sup'].forEach(function (g) {
+						var ids = order.filter(function (id) { return VIDEOS[id].group === g; });
+						if (!ids.length) return;
+						var gr = el('tr', 'group'), gd = el('td', null, g === 'main' ? '注意喚起情報掲載項目' : '補足説明項目（注意喚起情報掲載外）');
+						gd.colSpan = 5; gr.appendChild(gd); tb.appendChild(gr);
+						ids.forEach(function (id) { tb.appendChild(buildRow(id)); });
+					});
+				}
+
+				function rebindAll() {
+					document.querySelectorAll('#video-rows tr[data-video-id]').forEach(syncRow);
+				}
+
+				/* 状態が変わったあとの描画。設定「再描画の動き」で切り替え */
+				function afterChange(id) {
+					if (CFG.render === 'recreate') { buildRows(); log('再描画：全行のDOMを作り直し'); }
+					else if (CFG.render === 'rebind') { rebindAll(); log('再描画：全行の属性を内部状態で上書き'); }
+					else {
+						var tr = document.querySelector('#video-rows tr[data-video-id="' + id + '"]');
+						if (tr) syncRow(tr);
+					}
+				}
+
+				/* ---------------- 再生（起動情報の作成） ---------------- */
+				function readDomChecked(tr) {
+					var cell = tr.querySelector('td.chk');
+					if (CFG.impl === '3') return cell.querySelector('input').checked;
+					var roleEl = CFG.impl === '1' ? cell.firstElementChild : cell.querySelector('button');
+					return roleEl.getAttribute('aria-checked') === 'true';
+				}
+				function computeLaunch() {
+					var ids = [];
+					if (CFG.source === 'model') {
+						order.forEach(function (id) { if (model[id].target && model[id].checked) ids.push(id); });
+					} else {
+						document.querySelectorAll('#video-rows tr[data-video-id]').forEach(function (tr) {
+							if (readDomChecked(tr)) ids.push(tr.getAttribute('data-video-id'));
+						});
+					}
+					return ids;
+				}
+				function play() {
+					var ids = computeLaunch();
+					var info = { createdAt: new Date().toISOString(), source: CFG.source, videoIds: ids };
+					window.testSite.lastLaunch = info;
+					log('「動画を再生」押下 → 起動情報 ' + JSON.stringify(ids) + '（' + (CFG.source === 'dom' ? '画面の状態' : '内部状態') + 'から作成）');
+					var root = document.getElementById('player-root'); root.textContent = '';
+					var p = el('div', 'player'); p.id = 'player-mock';
+					p.appendChild(el('h3', null, '再生画面（模擬）：この順に再生されます'));
+					if (!ids.length) p.appendChild(el('div', 'none', '再生対象がありません'));
+					else {
+						var ol = el('ol');
+						ids.forEach(function (id) {
+							var li = el('li'); li.setAttribute('data-play-id', id);
+							li.appendChild(el('code', null, id)); li.appendChild(document.createTextNode('　' + VIDEOS[id].name));
+							ol.appendChild(li);
+						});
+						p.appendChild(ol);
+					}
+					root.appendChild(p);
+				}
+
+				/* ---------------- 画面の組み立て ---------------- */
+				function buildScreen() {
+					var s = el('div', 'lhw1400'); s.id = 'lhw1400';
+					s.appendChild(el('div', 'hd', '注意喚起情報・補足資料-チェックリスト'));
+					s.appendChild(el('div', 'who', '契約者名：サンプル　かくにん夫'));
+					var bd = el('div', 'bd');
+					var top = el('div', 'top'); var pdf = el('button', 'btn-plain', 'PDFを表示'); pdf.type = 'button'; top.appendChild(pdf); bd.appendChild(top);
+					bd.appendChild(el('div', 'lead', '対象項目の選択（視聴する項目にチェックを入れてください）'));
+
+					var wrap = el('div'); wrap.id = 'video-list';           // 要望5：一覧全体を囲む要素の固定ID
+					var table = el('table', 'list'), thead = el('thead'), hr = el('tr');
+					['', '項目', '動画目安時間', '状態', '実施日時'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+					thead.appendChild(hr); table.appendChild(thead);
+					var tb = el('tbody'); tb.id = 'video-rows'; table.appendChild(tb);
+					wrap.appendChild(table); bd.appendChild(wrap);
+
+					bd.appendChild(el('div', 'warn', '▲ 有線LANを接続している場合は、動画を再生できません。'));
+					var pb = el('button', 'btn-play', '▶ 動画を再生'); pb.type = 'button'; pb.id = 'video-play';   // 要望5：再生ボタンの固定ID
+					pb.addEventListener('click', play); bd.appendChild(pb);
+					var cf = el('div', 'confirm');
+					cf.appendChild(document.createTextNode('☑ 設計・申込内容変更に伴う、注意喚起情報・補足資料の追加説明要否を確認した'));
+					cf.appendChild(el('br')); cf.appendChild(document.createTextNode('※追加説明が必要な場合は、説明を行った'));
+					bd.appendChild(cf);
+					s.appendChild(bd);
+
+					var ft = el('div', 'ft');
+					var cancel = el('button', 'btn-plain', 'キャンセル'); cancel.type = 'button';
+					var done = el('button', 'btn-ok', '入力完了'); done.type = 'button';
+					cancel.addEventListener('click', function () { log('キャンセル'); closeDialog(); });
+					done.addEventListener('click', function () { log('入力完了'); closeDialog(); });
+					ft.appendChild(cancel); ft.appendChild(done); s.appendChild(ft);
+					return s;
+				}
+
+				var appRoot;
+				var openTimer = null;
+				function openScreen(container) {
+					initModel();
+					container.appendChild(buildScreen());
+					buildRows();
+					log('チェックリスト画面を表示（#video-list がDOMに追加された）');
+				}
+				function closeDialog() {
+					var ov = document.getElementById('lhw1400-overlay');
+					if (ov) { ov.remove(); log('ダイアログを閉じた（#video-list がDOMから消えた）'); }
+				}
+				function start() {
+					if (CFG.mode === 'page') { openScreen(appRoot); return; }
+					var op = el('div', 'opener');
+					op.appendChild(el('p', null, '取扱報告（模擬）。下のボタンで、チェックリストをダイアログで開きます。'));
+					var b = el('button', 'btn-ok', '注意喚起情報チェックリストを開く'); b.type = 'button'; b.id = 'open-checklist';
+					b.addEventListener('click', function () {
+						if (openTimer || document.getElementById('lhw1400-overlay')) return;
+						log('開くボタン押下' + (CFG.delay !== '0' ? '（' + CFG.delay + 'ms 後に表示）' : ''));
+						openTimer = setTimeout(function () {
+							openTimer = null;
+							var ov = el('div', 'overlay'); ov.id = 'lhw1400-overlay'; ov.lang = 'ja';
+							document.body.appendChild(ov); openScreen(ov);
+						}, Number(CFG.delay));
+					});
+					op.appendChild(b); appRoot.appendChild(op);
+				}
+
+				/* ---------------- 状態モニター ---------------- */
+				var monEl, monLast = '', monTimer = null;
+				function isLocked(tr) {
+					var cell = tr.querySelector('td.chk');
+					var ctl = cell.querySelector(CFG.impl === '3' ? 'input' : 'button');
+					return !!ctl.disabled || getComputedStyle(cell.firstElementChild).pointerEvents === 'none' || getComputedStyle(tr).pointerEvents === 'none';
+				}
+				function monitor() {
+					var rows = document.querySelectorAll('#video-rows tr[data-video-id]');
+					var html = '';
+					if (!rows.length) html = '<p class="note">チェックリスト画面は表示されていません。</p>';
+					else {
+						html = '<table class="mon"><tr><th>data-video-id</th><th>対象</th><th>内部状態</th><th>画面(DOM)</th><th>操作不可</th></tr>';
+						rows.forEach(function (tr) {
+							var id = tr.getAttribute('data-video-id'), m = model[id], d = readDomChecked(tr);
+							html += '<tr' + (d !== m.checked ? ' class="diff"' : '') + '><td>' + id + '</td><td>' + (m.target ? '○' : '対象外') + '</td><td>' + (m.checked ? 'ON' : 'off') + '</td><td>' + (d ? 'ON' : 'off') + '</td><td>' + (isLocked(tr) ? '●' : '') + '</td></tr>';
+						});
+						html += '</table>';
+					}
+					if (html !== monLast) { monEl.innerHTML = html; monLast = html; }
+
+					var badge = document.getElementById('pendo-badge'), det = document.getElementById('pendo-detail');
+					var ready = !!(window.pendo && typeof pendo.isReady === 'function' && pendo.isReady());
+					if (ready) { badge.className = 'badge on'; badge.textContent = '起動中'; det.textContent = ' visitor: ' + (pendo.getVisitorId ? pendo.getVisitorId() : ''); }
+					else if (CFG.nopendo === '1') { badge.className = 'badge off'; badge.textContent = '読み込みなし'; det.textContent = ' ?nopendo=1'; }
+					else { badge.className = 'badge'; badge.textContent = '未起動'; det.textContent = ''; }
+				}
+
+				/* ---------------- 描画と片付け ---------------- */
+				/* container は document に追加済みの要素。reload はこのページを最初から描画し直す関数 */
+				function mount(container, reload) {
+					CFG = readConfig();
+					model = {}; order = []; monLast = '';
+					container.appendChild(document.getElementById('csaaf-template').content.cloneNode(true));
+					logEl = document.getElementById('log');
+					appRoot = document.getElementById('app-root');
+					monEl = document.getElementById('monitor');
+
+					/* テスト用パネル */
+					CFG_KEYS.forEach(function (k) {
+						var s = document.getElementById('c-' + k);
+						s.value = CFG[k];
+						s.addEventListener('change', function () {
+							var q = new URLSearchParams(location.search);
+							q.set(k, s.value);
+							/* Pendo を読み込むかどうかはページ読み込み時に決まるので、この項目だけは実際に再読み込みする */
+							if (k === 'nopendo') { location.search = q.toString(); return; }
+							history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
+							reload();
+						});
+					});
+					document.getElementById('t-rerender').addEventListener('click', function () { buildRows(); log('強制：全行のDOMを作り直し'); });
+					document.getElementById('t-rebind').addEventListener('click', function () { rebindAll(); log('強制：全行の属性を内部状態で上書き'); });
+					document.getElementById('t-watched').addEventListener('click', function () {
+						var ids = order.filter(function (id) { return model[id].target && model[id].checked; });
+						ids.forEach(function (id) { model[id].status = '動画視聴済'; model[id].date = today(); });
+						log('視聴完了を反映 ' + JSON.stringify(ids));
+						if (CFG.render === 'recreate') { buildRows(); log('再描画：全行のDOMを作り直し'); }
+						else { rebindAll(); log('再描画：全行の属性を内部状態で上書き'); }
+					});
+					document.getElementById('t-reload').addEventListener('click', reload);
+					document.getElementById('t-clear').addEventListener('click', function () { logEl.textContent = ''; });
+
+					/* テストコードから使える窓口 */
+					window.testSite = {
+						cfg: CFG,
+						getModel: function () { return JSON.parse(JSON.stringify(model)); },
+						computeLaunch: computeLaunch,
+						rerender: buildRows,
+						rebind: rebindAll,
+						lastLaunch: null
+					};
+
+					log('設定 ' + JSON.stringify(CFG));
+					start();
+					monitor();
+					monTimer = setInterval(monitor, 250);
+				}
+
+				function unmount() {
+					clearInterval(monTimer);
+					clearTimeout(openTimer); openTimer = null;
+					var ov = document.getElementById('lhw1400-overlay');
+					if (ov) ov.remove();
+					delete window.testSite;
+				}
+
+				return { mount: mount, unmount: unmount };
+			})();
+		</script>
 
 		<script>
 			var loginScreen = document.getElementById('login-screen');
@@ -168,8 +699,15 @@
 					title: 'Page 3',
 					image: 'https://picsum.photos/seed/page3/600/300',
 					text: 'This is the content for page 3. Replace this placeholder text with whatever content you\'d like here.'
+				},
+				'page-csaaf': {
+					title: 'C-SAAF Checklist',
+					mount: csaaf.mount,
+					unmount: csaaf.unmount
 				}
 			};
+
+			var currentPage = null;
 
 			function renderPage(pageId) {
 				var data = pages[pageId];
@@ -178,38 +716,58 @@
 					return;
 				}
 
+				if (currentPage && currentPage.unmount) {
+					currentPage.unmount();
+				}
+
+				currentPage = data;
+
 				var section = document.createElement('section');
 				section.id = pageId;
-				section.className = 'page';
 
 				var heading = document.createElement('h2');
 				heading.textContent = data.title;
-
-				var image = document.createElement('img');
-				image.alt = 'Generic banner image';
-				image.src = data.image + '?t=' + Date.now();
-
-				var paragraph = document.createElement('p');
-				paragraph.textContent = data.text;
-
 				section.appendChild(heading);
-				section.appendChild(image);
-				section.appendChild(paragraph);
+
+				if (!data.mount) {
+					section.className = 'page';
+
+					var image = document.createElement('img');
+					image.alt = 'Generic banner image';
+					image.src = data.image + '?t=' + Date.now();
+
+					var paragraph = document.createElement('p');
+					paragraph.textContent = data.text;
+
+					section.appendChild(image);
+					section.appendChild(paragraph);
+				}
 
 				pageContent.innerHTML = '';
+				pageContent.classList.toggle('wide', !!data.mount);
 				pageContent.appendChild(section);
 
-				pendo.location.addTransforms([
-					{ attr: 'search', action: 'ExcludeKeys', data: ['title'] },
-					{
-						attr: 'search',
-						action: 'AddTo',
-						data: function () {
-							var h2 = document.querySelector('#page-content h2');
-							return h2 ? { title: h2.innerText.trim() } : {};
+				if (data.mount) {
+					// A page with mount() builds its own content once its section is in the document.
+					data.mount(section, function () {
+						renderPage(pageId);
+					});
+				}
+
+				// pendo is absent when the site is loaded with ?nopendo=1.
+				if (window.pendo && pendo.location) {
+					pendo.location.addTransforms([
+						{ attr: 'search', action: 'ExcludeKeys', data: ['title'] },
+						{
+							attr: 'search',
+							action: 'AddTo',
+							data: function () {
+								var h2 = document.querySelector('#page-content h2');
+								return h2 ? { title: h2.innerText.trim() } : {};
+							}
 						}
-					}
-				]);
+					]);
+				}
 			}
 
 			navLinks.forEach(function (link) {
@@ -227,11 +785,13 @@
 
 				var visitorId = document.getElementById('visitor-id').value.trim();
 
-				pendo.initialize({
-					visitor: {
-						id: visitorId
-					}
-				});
+				if (window.pendo) {
+					pendo.initialize({
+						visitor: {
+							id: visitorId
+						}
+					});
+				}
 
 				loginScreen.style.display = 'none';
 				app.style.display = 'block';
